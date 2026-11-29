@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Budget Check</title>
+<style>
+  body { font-family: sans-serif; max-width: 520px; margin: 2rem auto; padding: 0 1rem; }
+  label { display: block; margin-top: .6rem; }
+  input, select, button { padding: .4rem; width: 100%; box-sizing: border-box; }
+  #result { margin-top: 1rem; font-weight: bold; }
+  .OK { color: green; } .WARNING { color: darkorange; } .OVER_BUDGET, .ERROR { color: crimson; }
+</style>
+</head>
+<body>
+<h1>Budget Check</h1>
+<form id="f">
+  <label>Amount <input id="amount" inputmode="decimal"></label>
+  <label>Category
+    <select id="category"><option>Food</option><option>Transport</option><option>Study</option><option>Other</option></select>
+  </label>
+  <label>Monthly limit <input id="limit" inputmode="decimal" value="1000"></label>
+  <label>Note (optional, max 50) <input id="note"></label>
+  <button type="submit">Add expense</button>
+</form>
+<div id="result"></div>
+<h3>History</h3>
+<ul id="history"></ul>
+<script src="budget.js"></script>
+<script>
+  let state = {};
+  const $ = id => document.getElementById(id);
+  $("f").addEventListener("submit", e => {
+    e.preventDefault();
+    const r = addExpense(state, { amount: $("amount").value, category: $("category").value, limit: $("limit").value, note: $("note").value });
+    const out = $("result");
+    out.textContent = formatResult(r);            // textContent, not innerHTML
+    out.className = r.ok ? r.status : "ERROR";
+    if (r.ok) {
+      state = r.state;
+      const li = document.createElement("li");
+      li.textContent = formatResult(r) + (r.note ? " | note: " + r.note : "");
+      $("history").prepend(li);
+    }
+  });
+</script>
+</body>
+</html>
